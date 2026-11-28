@@ -34,6 +34,37 @@ pub fn unpack5(packed: &[u8], n: usize) -> Vec<i8> {
     out
 }
 
+/// Pack two progressive balanced-ternary planes (`plane0` primary + `plane1` residual,
+/// `arXiv:2611.34402`) into one nested Base-243 buffer `[pack5(plane0) || pack5(plane1)]`.
+///
+/// Edge runtimes read only the first `ceil(n / 5)` bytes (`1.6 bpw`); desktop/server
+/// runtimes read all `2 * ceil(n / 5)` bytes (`3.2 bpw`) from the same buffer.
+pub fn pack5_residual(plane0: &[i8], plane1: &[i8]) -> Vec<u8> {
+    assert_eq!(
+        plane0.len(),
+        plane1.len(),
+        "pack5_residual expects matching plane lengths"
+    );
+    let mut out = pack5(plane0);
+    out.extend_from_slice(&pack5(plane1));
+    out
+}
+
+/// Inverse of [`pack5_residual`]; decodes both Base-243 planes of length `n`.
+pub fn unpack5_residual(packed: &[u8], n: usize) -> (Vec<i8>, Vec<i8>) {
+    let stride = n.div_ceil(TRITS_PER_BYTE);
+    assert_eq!(
+        packed.len(),
+        stride * 2,
+        "pack5_residual buffer length mismatch: expected {}, got {}",
+        stride * 2,
+        packed.len()
+    );
+    let p0 = unpack5(&packed[..stride], n);
+    let p1 = unpack5(&packed[stride..], n);
+    (p0, p1)
+}
+
 /// Portable dot product of two int8 vectors into an i64 accumulator.
 pub fn dot_i8_scalar(a: &[i8], b: &[i8]) -> i64 {
     assert_eq!(a.len(), b.len(), "length mismatch");

@@ -47,5 +47,8 @@ pub use fixed::{
 pub use hope::{observer, resonate, signal, HopeError, Resonance, Signal};
 pub use lod::{coarsen, partition, seed_order, LodError, Partition};
 pub use pqq::{PqError, Report};
-pub use ternary::{dot_i8, dot_i8_scalar, dot_ternary, pack5, unpack5, TRITS_PER_BYTE};
+pub use ternary::{
+    dot_i8, dot_i8_scalar, dot_ternary, pack5, pack5_residual, unpack5, unpack5_residual,
+    TRITS_PER_BYTE,
+};
 pub use world::{Edge, World, WorldError};
